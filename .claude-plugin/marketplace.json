@@ -1,0 +1,21 @@
+{
+  "name": "claude-kit",
+  "owner": {
+    "name": "mruiz42"
+  },
+  "metadata": {
+    "description": "Personal Claude Code agents, skills and hooks"
+  },
+  "plugins": [
+    {
+      "name": "core",
+      "source": "./plugins/core",
+      "description": "Base agents and skills I want in every project"
+    },
+    {
+      "name": "dev-workflow",
+      "source": "./plugins/dev-workflow",
+      "description": "Gated multi-agent build workflow: investigator, planner, implementer, reviewer, validator"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Local Claude Code state and sandbox placeholder mounts (not part of the kit)
+/.claude/
+/.bash_profile
+/.bashrc
+/.profile
+/.zprofile
+/.zshrc
+/.gitconfig
+/.gitmodules
+/.idea
+/.vscode
+/.mcp.json
+/.ripgreprc

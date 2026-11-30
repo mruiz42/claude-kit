@@ -1,0 +1,6 @@
+{
+  "name": "core",
+  "version": "0.1.0",
+  "description": "Base agents and skills I want in every project",
+  "author": { "name": "mruiz42" }
+}
