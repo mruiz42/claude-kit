@@ -5,7 +5,7 @@ Registered plugin-wide in hooks/hooks.json, so it sees every Write/Edit in
 the session. It only restricts the investigator, planner, reviewer and
 validator agents (identified by the hook payload's `agent_type`), so that
 "never edits code" is enforced rather than just requested. The main session
-and the implementer are left alone.
+and the worker are left alone.
 
 (Hooks in plugin agents' own frontmatter don't fire, so the check lives here.)
 
@@ -31,7 +31,7 @@ def main() -> int:
 
     agent = payload.get("agent_type") or ""
     if not agent.startswith(PLUGIN_PREFIX) or agent[len(PLUGIN_PREFIX):] not in DOC_AGENTS:
-        return 0  # main session, implementer, or an agent from elsewhere
+        return 0  # main session, worker, or an agent from elsewhere
 
     tool_input = payload.get("tool_input") or {}
     path = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
@@ -49,7 +49,7 @@ def main() -> int:
 
     print(
         f"Blocked: this agent may only write inside docs/ (tried: {path}). "
-        "Report the needed change in your doc instead; the implementer edits code.",
+        "Report the needed change in your doc instead; the worker edits code.",
         file=sys.stderr,
     )
     return 2

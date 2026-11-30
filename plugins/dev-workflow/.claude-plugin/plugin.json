@@ -1,6 +1,6 @@
 {
   "name": "dev-workflow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Verification-driven build workflow: quick/standard/full tiers, implement ↔ review loop with configurable caps",
   "author": {
     "name": "mruiz42"

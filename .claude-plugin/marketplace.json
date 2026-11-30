@@ -15,7 +15,7 @@
     {
       "name": "dev-workflow",
       "source": "./plugins/dev-workflow",
-      "description": "Gated multi-agent build workflow: investigator, planner, implementer, reviewer, validator"
+      "description": "Gated multi-agent build workflow: investigator, planner, worker, reviewer, validator"
     }
   ]
 }

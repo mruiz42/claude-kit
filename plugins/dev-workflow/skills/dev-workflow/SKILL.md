@@ -1,11 +1,11 @@
 ---
 name: dev-workflow
-description: Runs a gated, verification-driven build workflow with subagents (investigator, planner, implementer, reviewer, validator). Sizes the process to the task (quick / standard / full), loops implement↔review until the Verify commands pass and review is clean, within a configurable time and round cap. Use when the user gives a build task or says "dev-workflow".
+description: Runs a gated, verification-driven build workflow with subagents (investigator, planner, worker, reviewer, validator). Sizes the process to the task (quick / standard / full), loops implement↔review until the Verify commands pass and review is clean, within a configurable time and round cap. Use when the user gives a build task or says "dev-workflow".
 ---
 
 # Dev Workflow
 
-The main session runs this workflow and hands each stage to a subagent: `investigator`, `planner`, `implementer`, `reviewer`, `validator`. Every agent has this skill preloaded, so the rules below reach them without being repeated in each agent file.
+The main session runs this workflow and hands each stage to a subagent: `investigator`, `planner`, `worker`, `reviewer`, `validator`. Every agent has this skill preloaded, so the rules below reach them without being repeated in each agent file.
 
 Core idea: **every task has a runnable check (Verify), and loops end on evidence, not on an agent saying "done".**
 
@@ -54,7 +54,7 @@ Launch `planner` with the brief, the investigation if any, and user decisions �
 → **GATE: the user approves the plan**, including their picks on open decisions. No code before this.
 
 ## Stage 3: Implement (first build, not timed)
-`git init` if needed. Note the starting commit: `git rev-parse HEAD` → `BASE` (record it in the guidance log). Launch `implementer` with the plan (or, in the quick tier, the brief). It runs Verify after each slice and commits each working step. Then run Verify yourself and report the result.
+`git init` if needed. Note the starting commit: `git rev-parse HEAD` → `BASE` (record it in the guidance log). Launch `worker` with the plan (or, in the quick tier, the brief). It runs Verify after each slice and commits each working step. Then run Verify yourself and report the result.
 
 ## Stage 4: Implement ↔ review loop
 ### Settings (defaults; the brief's `## Review loop` section overrides any of them)
@@ -68,12 +68,12 @@ code_review_level: medium  # level for the built-in /code-review (low|medium|hig
 ### Each round
 1. First round only: `LOOP_START=$(date +%s)`.
 2. **Context review:** launch `reviewer` (fit with the brief, architecture, plan drift, decisions, destructive operations). It writes `## Context review` in `docs/04-review.md`.
-3. **Bug review:** run the built-in code review yourself with the Skill tool: `code-review` with args `<code_review_level> <BASE>..HEAD`. It starts its own subagents, so it can't run inside an agent. Always pass the explicit range; without it, a repo with no `main` branch gets only the last commit reviewed. Make sure the implementer's work is committed first, because the range doesn't include uncommitted changes. Replace the `## Bug review` section of `docs/04-review.md` with its findings.
+3. **Bug review:** run the built-in code review yourself with the Skill tool: `code-review` with args `<code_review_level> <BASE>..HEAD`. It starts its own subagents, so it can't run inside an agent. Always pass the explicit range; without it, a repo with no `main` branch gets only the last commit reviewed. Make sure the worker's work is committed first, because the range doesn't include uncommitted changes. Replace the `## Bug review` section of `docs/04-review.md` with its findings.
 4. **Run Verify.**
 5. Decide:
    - **Done:** Verify passes AND no findings at or above `fix_threshold` → exit the loop.
    - **Open questions** → stop the loop and ask the user (the clock keeps running).
-   - **Otherwise** → launch `implementer` with the findings at or above `fix_threshold` plus any Verify failure. In-loop fixes don't need user approval. Next round.
+   - **Otherwise** → launch `worker` with the findings at or above `fix_threshold` plus any Verify failure. In-loop fixes don't need user approval. Next round.
 6. **Before starting any new agent**, check the caps: `echo $(( $(date +%s) - LOOP_START ))` against `max_minutes*60`, and the round count against `max_rounds`. If either is reached, don't start another agent (a running one is allowed to finish, so code is never left half-edited) and stop.
 7. **No progress:** if a round repeats the same findings or the same Verify failure as the last, stop and ask the user.
 
@@ -81,7 +81,7 @@ When the loop ends, report: rounds run, time used, findings fixed, findings rema
 → **GATE: the user approves moving on**, or says how to handle what's left.
 
 ## Stage 5: Validate (standard, full)
-Launch `validator` → `docs/05-validation.md`. Present the verdict and failures. Walk the user through each manual check one step at a time and record what they see. Failures go back to the `implementer` only with the user's approval, then the validator runs again.
+Launch `validator` → `docs/05-validation.md`. Present the verdict and failures. Walk the user through each manual check one step at a time and record what they see. Failures go back to the `worker` only with the user's approval, then the validator runs again.
 
 ## Stage 6: Wrap up (full; brief summary for others)
 Give the user a walkthrough they can present: architecture, key decisions and tradeoffs, current status, what you'd do next.

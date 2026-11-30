@@ -7,7 +7,7 @@ My personal Claude Code plugin marketplace.
 | Plugin | What's in it |
 |---|---|
 | `core` | `project-kickoff` skill |
-| `dev-workflow` | Verification-driven build workflow: `investigator`, `planner`, `implementer`, `reviewer`, `validator` agents + `dev-workflow` skill. Start with `/dev-workflow:dev-workflow`. |
+| `dev-workflow` | Verification-driven build workflow: `investigator`, `planner`, `worker`, `reviewer`, `validator` agents + `dev-workflow` skill. Start with `/dev-workflow:dev-workflow`. |
 
 ## Install
 
