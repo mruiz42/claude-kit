@@ -1,0 +1,45 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Hook tests
+        run: python -m unittest discover -s plugins/dev-workflow/tests -v
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate marketplace and every plugin
+        run: |
+          claude plugin validate .
+          for p in plugins/*/; do claude plugin validate "$p"; done
+
+      - name: Plugin versions match the changelog
+        run: |
+          python - <<'PY'
+          import json, glob, re, sys
+          log = open("CHANGELOG.md").read()
+          bad = []
+          for f in glob.glob("plugins/*/.claude-plugin/plugin.json"):
+              m = json.load(open(f))
+              if not re.search(rf"^## {re.escape(m['name'])} {re.escape(m['version'])}\b", log, re.M):
+                  bad.append(f"{m['name']} {m['version']}")
+          if bad:
+              sys.exit("Missing CHANGELOG.md entry for: " + ", ".join(bad))
+          print("CHANGELOG covers all plugin versions")
+          PY

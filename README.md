@@ -41,7 +41,7 @@ For background auto-updates, set `GITHUB_TOKEN` in your environment.
 
 New plugin: copy `plugins/core`, rename it, and add an entry to `.claude-plugin/marketplace.json`.
 
-After changing a plugin, bump `version` in its `plugin.json`, push, then run
+After changing a plugin, bump `version` in its `plugin.json`, add a `CHANGELOG.md` entry (CI checks for one), push, then run
 `/plugin marketplace update claude-kit` in Claude Code.
 
 Keep `core` small. Put stack-specific things (web, python, ...) in their own plugins.
@@ -53,5 +53,17 @@ Keep `core` small. Put stack-specific things (web, python, ...) in their own plu
 - **Review = two parts:** the `reviewer` agent checks the work against the brief and plan (goal fit, architecture, plan drift, decisions, destructive operations). The built-in `/code-review` hunts bugs over `BASE..HEAD`.
 - **Loop settings** (add a `## Review loop` section to `docs/00-brief.md` to override them): `max_minutes: 10`, `max_rounds: 3`, `fix_threshold: major`, `code_review_level: medium`.
 - **Enforced:** `hooks/hooks.json` blocks the investigator, planner, reviewer and validator from writing anywhere outside `docs/`. Bash isn't covered, so a shell redirect could still write elsewhere.
+- **Requires `python3`** (standard library only) for that hook. If `python3` is missing, the hook can't start and the guard is silently off. Everything else still works.
 
 Related built-ins worth knowing: `/goal "<condition>"` keeps Claude working across turns until a condition is met (good for long autonomous runs), and agents can set `isolation: worktree` to work in parallel on separate git worktrees.
+
+## Development
+
+```sh
+python3 -m unittest discover -s plugins/dev-workflow/tests   # hook tests
+claude plugin validate .                                       # marketplace + manifests
+```
+
+CI (`.github/workflows/validate.yml`) runs both on every push and checks that `CHANGELOG.md` has an entry for each plugin's current version.
+
+Grow `core` from real use: add a skill or agent when you notice yourself repeating the same instruction across projects.

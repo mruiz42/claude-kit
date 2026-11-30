@@ -11,3 +11,7 @@
 /.vscode
 /.mcp.json
 /.ripgreprc
+
+# Python
+__pycache__/
+*.pyc
