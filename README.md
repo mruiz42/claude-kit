@@ -28,8 +28,6 @@ Or turn it on for a project automatically by committing this to `.claude/setting
 }
 ```
 
-Private repo: installs use your normal git credentials (SSH key or `gh auth`).
-For background auto-updates, set `GITHUB_TOKEN` in your environment.
 
 ## Adding things
 
